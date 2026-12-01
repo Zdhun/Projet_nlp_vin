@@ -6,12 +6,19 @@ Projet NLP — ECE ING5 Data & IA (2026-27) : *Analyse sémantique et systèmes 
 
 ## Installation
 
-Prérequis : Python 3.12, Node.js 20 ou plus.
+Python 3.12 est recommandé. Vite requiert Node.js 20.19 ou ultérieur dans la branche 20, ou Node.js 22.12 et ultérieur.
+
+Depuis la racine du projet, créez un environnement Python.
 
 ```bash
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-cd web && npm install && cd ..
+python -m venv .venv
+```
+
+Activez-le avec `source .venv/bin/activate` sous macOS ou Linux, ou `.\.venv\Scripts\Activate.ps1` sous PowerShell.
+
+```bash
+python -m pip install -r requirements.txt
+npm --prefix web ci
 ```
 
 ## Lancer l'application
@@ -19,14 +26,33 @@ cd web && npm install && cd ..
 Dans deux terminaux, depuis la racine du projet :
 
 ```bash
-uvicorn api.main:app --port 8000
+python -m uvicorn api.main:app --port 8000
 ```
 
 ```bash
-cd web && npm run dev
+npm --prefix web run dev
 ```
 
-Puis ouvrir http://localhost:5173. Au premier lancement, l'API télécharge le modèle SBERT (~470 Mo) et calcule les embeddings des 600 vins (environ 1 minute). Ensuite, une recommandation prend environ 0,3 s.
+Ouvrez [l'application en local](http://localhost:5173). Au premier lancement, l'API télécharge le modèle SBERT (environ 470 Mo) et calcule les embeddings des 600 vins. Elle réutilise ensuite le cache. Les données de référence sont incluses.
+
+## Reproduire l’évaluation
+
+Depuis la racine, dans l’environnement Python du projet, exécutez le notebook sur les 20 requêtes de `data/eval/test_queries.json`.
+
+```bash
+python -m nbconvert --to notebook --execute --ExecutePreprocessor.timeout=300 --output-dir data/cache/evaluation notebooks/05_evaluation.ipynb
+```
+
+La commande conserve une copie exécutée dans `data/cache/evaluation/` et régénère [le graphique comparatif](slides/eval_comparison.png). Le notebook compare TF-IDF, Word2Vec et SBERT avec blocs sur le top 3, sans filtre de couleur ni de budget.
+
+## Vérifier et présenter
+
+```bash
+python -m pytest -q
+npm --prefix web run build
+```
+
+Le [guide de démo](DEMO.md) fournit trois scénarios vérifiés et un déroulé de soutenance. Le [PowerPoint](slides/Recommandation%20de%20vins%20-%20Soutenance.pptx) présente le moteur, l’interface et les résultats de l’évaluation.
 
 ## Structure
 
@@ -41,11 +67,14 @@ src/
   reference.py                     chargement des vins, blocs et accords (lot 1)
   embeddings.py                    encodage SBERT multilingue (lot 2)
   scoring.py, recommender.py       score et recommandation (lot 3)
+  explain.py, viz.py               explications et graphiques (lot 5)
 data/
   raw/winemag_reviews.csv.gz       corpus complet (169k critiques)
   processed/                       jeu de référence (600 vins), blocs, accords
+  eval/test_queries.json           20 requêtes d'évaluation et résultats attendus
   responses/                       réponses enregistrées (non versionnées)
 notebooks/                         documentation et expériences
+slides/                            support de soutenance et graphique d'évaluation
 scripts/prepare_data.py            pipeline de préparation des données
 tests/                             tests (pytest)
 ```

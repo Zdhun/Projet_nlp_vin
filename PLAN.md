@@ -16,7 +16,7 @@ On reste **simple** : d'abord une version qui marche de bout en bout, ensuite on
 | 3 | Score et recommandation | ✅ fait | 1, 2 | `src/scoring.py`, `src/recommender.py` |
 | 4 | Questionnaire et interface | ✅ fait | 3 | `web/` (React + TypeScript), `api/main.py` (FastAPI) |
 | 5 | Visualisations et explications | ✅ fait | 3 | `src/explain.py`, `src/viz.py` |
-| 6 | Évaluation, documentation, slides | Personne F | 3 | `notebooks/05_evaluation.ipynb`, `slides/` |
+| 6 | Évaluation, documentation, slides | ✅ fait | 3 | `notebooks/05_evaluation.ipynb`, `slides/`, `DEMO.md` |
 | 7 | Bonus LLM (facultatif) | Qui a fini en premier | 3 | `src/llm.py` |
 
 > Moins de 6 personnes ? Regroupez 1 et 3, puis 5 et 6.
@@ -110,24 +110,13 @@ Les trois graphiques et les explications s'affichent dans la page de résultats.
 
 ---
 
-## Lot 6 — Évaluation, documentation, slides
+## Lot 6 — Évaluation, documentation, slides ✅
 
-1. Écrire **20 requêtes de test** avec la réponse attendue : couleur et cépage plausibles. Exemple : « un blanc vif pour des huîtres » doit donner un Muscadet, un Sauvignon Blanc ou un Albariño.
-2. `05_evaluation.ipynb` : taux de bonnes couleurs ou bons cépages dans le top 3, pour TF-IDF, fastText et SBERT. Cela prouve l'apport du sémantique.
-3. Compléter le `README.md` : installation, lancement, choix techniques.
-4. Slides, environ 12 :
-   - contexte ;
-   - données ;
-   - pipeline ;
-   - **démonstration du sémantique (comparaison TF-IDF / SBERT)** ;
-   - score ;
-   - démo ;
-   - résultats ;
-   - difficultés ;
-   - perspectives.
-5. Préparer une démo en direct avec 3 scénarios testés à l'avance.
-
-✅ **Fini quand** : le notebook d'évaluation tourne et les slides sont prêtes.
+- [x] [20 requêtes annotées](data/eval/test_queries.json), avec une couleur et des cépages attendus.
+- [x] [Notebook d’évaluation](notebooks/05_evaluation.ipynb) exécuté et documenté, avec les résultats de TF-IDF, Word2Vec et SBERT avec blocs et l’export du [graphique comparatif](slides/eval_comparison.png).
+- [x] [README](README.md) actualisé avec l’installation, le lancement, les commandes de vérification et la reproduction de l’évaluation.
+- [x] [Support de présentation](slides/Recommandation%20de%20vins%20-%20Soutenance.pptx) de 11 diapositives et [guide de démo](DEMO.md).
+- [x] Trois parcours vérifiés dans le navigateur, du questionnaire jusqu’aux explications et aux graphiques.
 
 ---
 
