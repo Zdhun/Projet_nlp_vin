@@ -6,11 +6,42 @@ from pathlib import Path
 import sys
 from urllib.error import URLError
 
+import numpy as np
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src import llm
+from src.explain import SentenceAnalysis
+
+
+def test_context_prioritizes_user_phrase_and_tasting_note(monkeypatch):
+    phrase = "Je cherche un rosé sec."
+    analysis = SentenceAnalysis([phrase], {}, {}, np.array([[1.0, 0.0]]))
+    monkeypatch.setattr(llm, "encode", lambda notes: np.array([[0.8, 0.6], [0.0, 1.0]]))
+    context = llm.build_explanation_context(
+        [{
+            "wine": {
+                "wine_id": "W1",
+                "title": "Rosé",
+                "price": 18,
+                "description": "There are fresh citrus notes. The finish is crisp.",
+            },
+            "score": 0.9,
+            "rank": 1,
+            "breakdown": {"semantic_raw": 0.59, "block_affinity_norm": 0.97, "preferences_norm": 0.4},
+            "user_blocks": {"structure": 0.68},
+        }],
+        analysis,
+        25,
+        {"structure": "Structure en bouche"},
+    )
+    wine = context["recommandations"][0]
+    assert wine["similarite_semantique"] == 0.59
+    assert list(wine["options"]["rapprochement"]) == ["extrait_1", "extrait_2"]
+    assert phrase in wine["options"]["rapprochement"]["extrait_1"]
+    assert "fresh citrus notes" in wine["options"]["rapprochement"]["extrait_1"]
+    assert "18 $" in wine["options"]["precision"]["budget"]
 
 
 def test_selects_verified_facts_for_each_wine(monkeypatch):

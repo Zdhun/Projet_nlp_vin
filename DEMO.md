@@ -46,7 +46,7 @@ Lancer le premier parcours en direct, puis utiliser le blanc en anglais pour ill
 - **Explication détaillée** appelle Ollama à la demande. Le bonus ajoute une synthèse fondée sur le classement affiché. En cas d’erreur, le bouton permet de réessayer.
 - Le bouton **Recommencer** ramène à l’accueil. Si aucun vin ne satisfait les contraintes, l’interface propose de modifier les réponses.
 
-Pour la démo du bonus, préparer Ollama selon le [README](README.md#bonus-a--explication-détaillée). Cliquer sur **Explication détaillée** après le premier classement, puis montrer que les arguments correspondent aux fiches affichées.
+Pour la démo du bonus, préparer Ollama selon le [README](README.md#bonus-a--explication-détaillée). Cliquer sur **Explication détaillée** après le premier classement. Montrer la phrase reprise du questionnaire et l’extrait tiré de la critique du vin. La diapositive « Bonus A » résume le rôle d’Ollama.
 
 ## Difficultés et réponses à présenter
 

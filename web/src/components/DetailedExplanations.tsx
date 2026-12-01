@@ -49,14 +49,14 @@ export function DetailedExplanations({ responseId, results }: DetailedExplanatio
         {state.status === "ready" && (
           <>
             <h2 className="charts__title">Explications détaillées</h2>
-            <ul className="detailed-explanation__list">
+            <div className="detailed-explanation__list">
               {state.explanations.map(({ wine_id, text }) => (
-                <li key={wine_id}>
+                <article key={wine_id}>
                   <h3>{results.find((r) => r.wine.wine_id === wine_id)?.wine.title}</h3>
                   <p>{text}</p>
-                </li>
+                </article>
               ))}
-            </ul>
+            </div>
           </>
         )}
       </div>

@@ -24,6 +24,7 @@ class SentenceAnalysis:
     sentences: list[str]
     block_scores: dict[str, np.ndarray]
     descriptor_scores: dict[str, np.ndarray]
+    vectors: np.ndarray | None = None
 
 
 @lru_cache(maxsize=1)
@@ -32,17 +33,21 @@ def _reference_embeddings() -> dict[str, tuple[list[str], np.ndarray]]:
     return precompute_block_phrase_embeddings(extract_blocks_mapping(load_blocks()), encode)
 
 
-def analyze_sentences(texts: Iterable[str]) -> SentenceAnalysis:
-    """Découpe les textes effectivement saisis et mesure leur couverture par bloc."""
-    # Punkt repère la ponctuation finale dans les réponses françaises et anglaises.
+def split_sentences(texts: Iterable[str]) -> list[str]:
+    """Découpe les textes français et anglais en phrases contenant des mots."""
     tokenizer = PunktSentenceTokenizer()
-    sentences = [
+    return [
         sentence.strip()
         for text in texts
         for line in text.splitlines()
         for sentence in tokenizer.tokenize(line.strip())
         if any(char.isalnum() for char in sentence)
     ]
+
+
+def analyze_sentences(texts: Iterable[str]) -> SentenceAnalysis:
+    """Découpe les textes effectivement saisis et mesure leur couverture par bloc."""
+    sentences = split_sentences(texts)
     if not sentences:
         return SentenceAnalysis([], {}, {})
 
@@ -54,7 +59,12 @@ def analyze_sentences(texts: Iterable[str]) -> SentenceAnalysis:
         similarities = cosine_similarity_matrix(embeddings, reference_vectors).clip(-1, 1)
         coverage[name] = similarities.max(axis=1)
         descriptors.update(zip(phrases, similarities.T))
-    return SentenceAnalysis(sentences, coverage, descriptors)
+    return SentenceAnalysis(sentences, coverage, descriptors, embeddings)
+
+
+def shorten_excerpt(text: str, limit: int = 150) -> str:
+    text = " ".join(text.split())
+    return text if len(text) <= limit else text[:limit - 1].rsplit(" ", 1)[0].rstrip() + "…"
 
 
 def explain_recommendation(
@@ -65,7 +75,6 @@ def explain_recommendation(
     """Décrit le score relatif, les goûts communs et le prix d'un vin classé."""
     score = floor(round(item["score"], 4) * 100 + 0.5)
     parts = [f"Ce vin obtient {score} sur 100 parmi les vins retenus."]
-
     # Une phrase saisie est comparée à un repère gustatif, avec son propre cosinus.
     labels = {
         phrase["text_en"]: phrase["label_fr"]
@@ -81,13 +90,12 @@ def explain_recommendation(
         similarity = float(similarities[best])
         if similarity <= 0:
             continue
-        sentence = analysis.sentences[best]
-        if len(sentence) > 150:
-            sentence = sentence[:149].rstrip() + "…"
+        sentence = shorten_excerpt(analysis.sentences[best])
+        label = labels.get(descriptor, descriptor)
         value = f"{similarity:.2f}".replace(".", ",")
         parts.append(
             f"Votre phrase « {sentence} » se rapproche du repère gustatif "
-            f"« {labels.get(descriptor, descriptor)} » (similarité de {value})."
+            f"« {label} » (similarité de {value})."
         )
         break
 

@@ -43,7 +43,7 @@ Lancez [Ollama](https://ollama.com/) avec son application ou la commande `ollama
 ollama pull qwen2.5:1.5b
 ```
 
-Sur l’écran de résultats, cliquez sur **Explication détaillée**. Le modèle reçoit le profil, le classement, les scores et les arguments déjà calculés pour chaque vin. Il sélectionne un rapprochement sémantique et une précision par vin. L’API vérifie cette sélection puis assemble les phrases à partir des valeurs vérifiées. La requête est envoyée à Ollama sur `127.0.0.1:11434`.
+Sur l’écran de résultats, cliquez sur **Explication détaillée**. Le modèle reçoit le profil, le classement, les scores et les arguments documentés pour chaque vin. Il choisit un rapprochement calculé par SBERT entre une phrase du questionnaire et un extrait de la note de dégustation. L’API vérifie les références, cite l’extrait dans sa langue d’origine et ajoute un critère vérifiable comme le prix. La requête est envoyée à Ollama sur `127.0.0.1:11434`.
 
 Le parcours standard fonctionne indépendamment du bonus. En cas d’indisponibilité du modèle, l’écran affiche un message et permet une nouvelle tentative. La variable d’environnement `OLLAMA_MODEL` permet à l’API de choisir un autre modèle Ollama installé.
 

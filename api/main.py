@@ -207,23 +207,24 @@ def recommend_endpoint(answers: Answers) -> dict:
     record = {"id": response_id, "answers": answers.model_dump(),
               "results": [{"wine_id": r["wine"]["wine_id"], "score": r["score"]}
                           for r in formatted]}
-    blocks = load_blocks()
     if formatted:
-        # Conserve les faits du top 3 pour le bonus, avec les mêmes scores que les fiches.
+        # Le bonus, les fiches et la heatmap partagent la même analyse des réponses.
+        analysis = analyze_sentences((
+            answers.description,
+            answers.liked_wine_reason,
+            answers.food_or_occasion,
+        ))
+        blocks = load_blocks()
         block_names = {block["id"]: block["name_fr"] for block in blocks}
-        record["explanation_context"] = build_explanation_context(formatted, answers.max_price, block_names)
+        record["explanation_context"] = build_explanation_context(
+            formatted, analysis, answers.max_price, block_names,
+        )
     (RESPONSES_DIR / f"{response_id}.json").write_text(
         json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
 
     if not formatted:
         raise HTTPException(status_code=404, detail="no_match")
 
-    # Les explications et la heatmap partagent les mêmes similarités par phrase.
-    analysis = analyze_sentences((
-        answers.description,
-        answers.liked_wine_reason,
-        answers.food_or_occasion,
-    ))
     for result, item in zip(formatted, results):
         result["explanation"] = explain_recommendation(item, analysis, answers.max_price)
 
