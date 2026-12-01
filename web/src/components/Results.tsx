@@ -1,5 +1,6 @@
 import type { Answers, BlockId, Options, Recommendation, RecommendationAnalysis } from "../types";
 import { AnalysisCharts } from "./AnalysisCharts";
+import { DetailedExplanations } from "./DetailedExplanations";
 import { Glass } from "./Glass";
 
 const RANK_LABEL = ["Premier choix", "Deuxième choix", "Troisième choix"];
@@ -22,6 +23,7 @@ const stretch = (v: number) => Math.min(1, Math.max(0, (v - 0.3) / 0.5));
 const pct = (v: number) => Math.round(v * 100);
 
 interface ResultsProps {
+  responseId: string;
   results: Recommendation[];
   analysis: RecommendationAnalysis;
   answers: Answers;
@@ -30,7 +32,7 @@ interface ResultsProps {
   onRestart: () => void;
 }
 
-export function Results({ results, analysis, answers, options, onEdit, onRestart }: ResultsProps) {
+export function Results({ responseId, results, analysis, answers, options, onEdit, onRestart }: ResultsProps) {
   const blockName = (id: BlockId | null) => options.blocks.find((b) => b.id === id)?.name ?? "";
 
   return (
@@ -48,6 +50,7 @@ export function Results({ results, analysis, answers, options, onEdit, onRestart
         </div>
       </header>
 
+      <DetailedExplanations key={responseId} responseId={responseId} results={results} />
       <AnalysisCharts analysis={analysis} blocks={options.blocks} />
 
       {results.map((r) => (

@@ -1,4 +1,4 @@
-import type { Answers, Options, RecommendResponse } from "./types";
+import type { Answers, DetailedExplanation, Options, RecommendResponse } from "./types";
 
 /** Erreur lisible côté interface : `kind` décide du message et de l'action proposée. */
 export class ApiError extends Error {
@@ -32,3 +32,9 @@ export const fetchRecommendations = (answers: Answers) =>
     method: "POST",
     body: JSON.stringify(answers),
   });
+
+export const fetchDetailedExplanation = (responseId: string) =>
+  request<{ explanations: DetailedExplanation[] }>(
+    `/api/recommend/${encodeURIComponent(responseId)}/explanation`,
+    { method: "POST" },
+  );

@@ -35,6 +35,18 @@ npm --prefix web run dev
 
 Ouvrez [l'application en local](http://localhost:5173). Au premier lancement, l'API télécharge le modèle SBERT (environ 470 Mo) et calcule les embeddings des 600 vins. Elle réutilise ensuite le cache. Les données de référence sont incluses.
 
+## Bonus A — Explication détaillée
+
+Lancez [Ollama](https://ollama.com/) avec son application ou la commande `ollama serve`, puis préparez le modèle local.
+
+```bash
+ollama pull qwen2.5:1.5b
+```
+
+Sur l’écran de résultats, cliquez sur **Explication détaillée**. Le modèle reçoit le profil, le classement, les scores et les arguments déjà calculés pour chaque vin. Il sélectionne un rapprochement sémantique et une précision par vin. L’API vérifie cette sélection puis assemble les phrases à partir des valeurs vérifiées. La requête est envoyée à Ollama sur `127.0.0.1:11434`.
+
+Le parcours standard fonctionne indépendamment du bonus. En cas d’indisponibilité du modèle, l’écran affiche un message et permet une nouvelle tentative. La variable d’environnement `OLLAMA_MODEL` permet à l’API de choisir un autre modèle Ollama installé.
+
 ## Reproduire l’évaluation
 
 Depuis la racine, dans l’environnement Python du projet, exécutez le notebook sur les 20 requêtes de `data/eval/test_queries.json`.
@@ -68,6 +80,7 @@ src/
   embeddings.py                    encodage SBERT multilingue (lot 2)
   scoring.py, recommender.py       score et recommandation (lot 3)
   explain.py, viz.py               explications et graphiques (lot 5)
+  llm.py                           sélection d’arguments avec Ollama (bonus A)
 data/
   raw/winemag_reviews.csv.gz       corpus complet (169k critiques)
   processed/                       jeu de référence (600 vins), blocs, accords

@@ -6,6 +6,7 @@ Expose le moteur sémantique Python (lots 1 à 3) à l'application web TypeScrip
   GET  /api/health      -> état du service
   GET  /api/options     -> listes du questionnaire (blocs, arômes, pays, couleurs, prix)
   POST /api/recommend   -> enregistre les réponses et renvoie le top 3 avec ses graphiques
+  POST /api/recommend/{id}/explanation -> demande les explications détaillées à Ollama
 
 Lancement : uvicorn api.main:app --reload --port 8000
 """
@@ -17,6 +18,7 @@ from datetime import datetime, timezone
 import json
 import math
 from pathlib import Path
+import re
 from typing import Literal
 from uuid import uuid4
 
@@ -26,6 +28,7 @@ from pydantic import BaseModel, Field
 
 from src.embeddings import load_wine_embeddings
 from src.explain import analyze_sentences, explain_recommendation
+from src.llm import ExplanationUnavailable, build_explanation_context, generate_detailed_explanations
 from src.recommender import recommend
 from src.reference import ROOT, load_blocks, load_food_pairing, load_wines
 from src.viz import radar_chart, ranking_chart, sentence_heatmap
@@ -204,6 +207,11 @@ def recommend_endpoint(answers: Answers) -> dict:
     record = {"id": response_id, "answers": answers.model_dump(),
               "results": [{"wine_id": r["wine"]["wine_id"], "score": r["score"]}
                           for r in formatted]}
+    blocks = load_blocks()
+    if formatted:
+        # Conserve les faits du top 3 pour le bonus, avec les mêmes scores que les fiches.
+        block_names = {block["id"]: block["name_fr"] for block in blocks}
+        record["explanation_context"] = build_explanation_context(formatted, answers.max_price, block_names)
     (RESPONSES_DIR / f"{response_id}.json").write_text(
         json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
 
@@ -220,7 +228,6 @@ def recommend_endpoint(answers: Answers) -> dict:
         result["explanation"] = explain_recommendation(item, analysis, answers.max_price)
 
     heatmap = sentence_heatmap(analysis)
-    blocks = load_blocks()
     return {
         "id": response_id,
         "results": formatted,
@@ -244,3 +251,26 @@ def recommend_endpoint(answers: Answers) -> dict:
             ],
         },
     }
+
+
+@app.post("/api/recommend/{response_id}/explanation")
+def detailed_explanation(response_id: str) -> dict:
+    """Génère les explications à la demande à partir du classement enregistré."""
+    # Valide le format avant de construire le chemin du fichier sauvegardé.
+    if not re.fullmatch(r"[0-9]{8}T[0-9]{6}_[a-f0-9]{6}", response_id):
+        raise HTTPException(status_code=404, detail="unknown_recommendation")
+    try:
+        record = json.loads((RESPONSES_DIR / f"{response_id}.json").read_text(encoding="utf-8"))
+    except FileNotFoundError as error:
+        raise HTTPException(status_code=404, detail="unknown_recommendation") from error
+    except (OSError, ValueError) as error:
+        raise HTTPException(status_code=503, detail="explanation_unavailable") from error
+
+    # Les réponses enregistrées avant le bonus restent lisibles par le projet.
+    if not isinstance(record, dict) or not record.get("explanation_context"):
+        raise HTTPException(status_code=409, detail="recommendation_refresh_required")
+    try:
+        explanations = generate_detailed_explanations(record["answers"], record["explanation_context"])
+    except ExplanationUnavailable as error:
+        raise HTTPException(status_code=503, detail="explanation_unavailable") from error
+    return {"explanations": explanations}

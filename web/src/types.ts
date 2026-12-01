@@ -88,3 +88,8 @@ export interface RecommendResponse {
   results: Recommendation[];
   analysis: RecommendationAnalysis;
 }
+
+export interface DetailedExplanation {
+  wine_id: string;
+  text: string;
+}

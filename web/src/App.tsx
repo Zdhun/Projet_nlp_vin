@@ -102,6 +102,7 @@ export default function App() {
   } else if (screen.name === "results") {
     content = (
       <Results
+        responseId={screen.response.id}
         results={screen.response.results}
         analysis={screen.response.analysis}
         answers={answers}

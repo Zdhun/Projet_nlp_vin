@@ -17,7 +17,7 @@ On reste **simple** : d'abord une version qui marche de bout en bout, ensuite on
 | 4 | Questionnaire et interface | ✅ fait | 3 | `web/` (React + TypeScript), `api/main.py` (FastAPI) |
 | 5 | Visualisations et explications | ✅ fait | 3 | `src/explain.py`, `src/viz.py` |
 | 6 | Évaluation, documentation, slides | ✅ fait | 3 | `notebooks/05_evaluation.ipynb`, `slides/`, `DEMO.md` |
-| 7 | Bonus LLM (facultatif) | Qui a fini en premier | 3 | `src/llm.py` |
+| 7 | Bonus LLM (facultatif) | ✅ Bonus A | 3 | `src/llm.py` |
 
 > Moins de 6 personnes ? Regroupez 1 et 3, puis 5 et 6.
 > Les lots 1, 2 et 4 peuvent démarrer **en même temps** dès le premier jour.
@@ -124,8 +124,8 @@ Les trois graphiques et les explications s'affichent dans la page de résultats.
 
 L'app doit fonctionner **sans** ce lot.
 
-- **Bonus A** : un bouton « Explication détaillée ». On envoie le profil, les scores et le top 3 à un LLM, Gemini en offre gratuite ou Ollama en local, qui rédige une explication en français.
-- **Bonus E** : un LLM reformule une description courte (« un truc pas trop fort ») avant l'analyse.
+- [x] **Bonus A.** Le bouton « Explication détaillée » transmet à Ollama le profil, les scores et les recommandations. L’API valide les arguments sélectionnés avant de les afficher.
+- [ ] **Bonus E.** Reformuler une description courte avec un LLM avant l’analyse.
 
 ---
 
